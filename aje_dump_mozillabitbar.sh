@@ -9,6 +9,11 @@ set -euo pipefail
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 archive_dir="${AJE_ARCHIVE_DIR:-${script_dir}/archives/mozillabitbar}"
 
+if [[ -f "${script_dir}/.env.mozilla" ]]; then
+  source "${script_dir}/.env.mozilla"
+fi
+: "${MOZILLABITBAR_WORKSPACE:?Set MOZILLABITBAR_WORKSPACE in .env.mozilla}"
+
 if [[ -n "${SLACKDUMP_BIN:-}" ]]; then
   slackdump_bin="${SLACKDUMP_BIN}"
 elif [[ -x "${script_dir}/slackdump" ]]; then
@@ -25,7 +30,7 @@ echo "Using slackdump binary: ${slackdump_bin}" >&2
 mkdir -p "${archive_dir}"
 
 if [[ -f "${archive_dir}/slackdump.sqlite" ]]; then
-  exec "${slackdump_bin}" resume -workspace "${MOZILLABITBAR_WORKSPACE:?Set MOZILLABITBAR_WORKSPACE}" -threads -dedupe "${archive_dir}"
+  exec "${slackdump_bin}" resume -workspace "${MOZILLABITBAR_WORKSPACE}" -threads -dedupe "${archive_dir}"
 fi
 
-exec "${slackdump_bin}" archive -workspace "${MOZILLABITBAR_WORKSPACE:?Set MOZILLABITBAR_WORKSPACE}" -o "${archive_dir}"
+exec "${slackdump_bin}" archive -workspace "${MOZILLABITBAR_WORKSPACE}" -o "${archive_dir}"
