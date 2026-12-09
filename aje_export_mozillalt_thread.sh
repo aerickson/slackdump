@@ -29,7 +29,7 @@ script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 archive_dir="${AJE_ARCHIVE_DIR:-${script_dir}/archives/mozillalt}"
 database="${archive_dir}/slackdump.sqlite"
 if [[ ! -f "${database}" ]]; then
-  echo "No archive database found at ${database}. Run ./aje_dump_mozillalt.sh first." >&2
+  echo "No archive database found at ${database}. Run the matching dump helper first." >&2
   exit 1
 fi
 
@@ -64,7 +64,7 @@ ORDER BY m.ID;
 SQL
 )"
 if [[ -z "${transcript}" ]]; then
-  echo "Thread not found in ${database}. Run ./aje_dump_mozillalt.sh to update the archive." >&2
+  echo "Thread not found in ${database}. Run the matching dump helper to update the archive." >&2
   exit 1
 fi
 
