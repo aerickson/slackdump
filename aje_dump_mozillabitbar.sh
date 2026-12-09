@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
 # Archive the mozillabitbar Slack workspace into one persistent SQLite archive.
 #
-# First run: creates archives/mozillabitbar/slackdump.sqlite.
+# First run: creates ~/.mozilla-slackdump/archives/mozillabitbar/slackdump.sqlite.
 # Later runs: resumes that archive and removes duplicate overlap.
 
 set -euo pipefail
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-archive_dir="${AJE_ARCHIVE_DIR:-${script_dir}/archives/mozillabitbar}"
+archive_dir="${AJE_ARCHIVE_DIR:-${HOME}/.mozilla-slackdump/archives/mozillabitbar}"
 
 if [[ -f "${script_dir}/.env.mozilla" ]]; then
   source "${script_dir}/.env.mozilla"

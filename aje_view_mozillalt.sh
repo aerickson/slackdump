@@ -4,7 +4,7 @@
 set -euo pipefail
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-archive_dir="${AJE_ARCHIVE_DIR:-${script_dir}/archives/mozillalt}"
+archive_dir="${AJE_ARCHIVE_DIR:-${HOME}/.mozilla-slackdump/archives/mozillalt}"
 
 if [[ -n "${SLACKDUMP_BIN:-}" ]]; then
   slackdump_bin="${SLACKDUMP_BIN}"

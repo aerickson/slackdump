@@ -32,7 +32,7 @@ if [[ "${link}" =~ ${thread_pattern} ]]; then
 fi
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
-archive_dir="${AJE_ARCHIVE_DIR:-${script_dir}/archives/mozillalt}"
+archive_dir="${AJE_ARCHIVE_DIR:-${HOME}/.mozilla-slackdump/archives/mozillalt}"
 database="${archive_dir}/slackdump.sqlite"
 if [[ ! -f "${database}" ]]; then
   echo "No archive database found at ${database}. Run the matching dump helper first." >&2
@@ -98,8 +98,12 @@ if (( ${#title} > 60 )); then
   fi
 fi
 
-export_dir="${script_dir}/jira-thread-exports"
+if [[ -z "${USER_EXPORT_DIR:-}" && -f "${script_dir}/.env.mozilla" ]]; then
+  source "${script_dir}/.env.mozilla"
+fi
+export_dir="${USER_EXPORT_DIR:-${HOME}/.mozilla-slackdump/jira-thread-exports}"
 mkdir -p -- "${export_dir}"
+export_dir="$(cd -- "${export_dir}" && pwd)"
 output="${export_dir}/${title:-slack-thread}-${parent_ts/./}.txt"
 tmp_file="$(mktemp "${export_dir}/.thread.XXXXXXXX")"
 trap 'rm -f -- "${tmp_file}"' EXIT
