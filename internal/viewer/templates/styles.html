@@ -34,7 +34,7 @@
             --hover-color: rgba(255, 255, 255, 0.05);
             --active-color: rgba(255, 255, 255, 0.1);
             --message-hover: #222529;
-            --link-color: #5BA4CF;
+            --link-color: #7DC8F7;
             --shadow-color: rgba(0, 0, 0, 0.28);
         }
     }
@@ -346,10 +346,8 @@
         flex: 1;
     }
 
-    .message-content span.message-sender a {
+    .message-header .message-sender a {
         font-weight: 700;
-        text-decoration: none;
-        color: var(--text-color);
     }
 
     .message-content span.message-timestamp {
@@ -382,13 +380,14 @@
         margin-bottom: 0.2em;
     }
 
+    .message-header a,
+    .message-content a,
+    .thread-info a,
+    .thread-link-row a,
     .reply-context a {
         color: var(--link-color);
-        text-decoration: none;
-    }
-
-    .reply-context a:hover {
         text-decoration: underline;
+        text-underline-offset: .12em;
     }
 
     /* File attachments */
