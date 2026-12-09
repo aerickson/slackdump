@@ -58,6 +58,9 @@ dist/
 
 # outputs
 slackdump_2*
+# Local Slack archives and Jira transcripts
+/archives/
+/jira-thread-exports/
 *.pdf
 *.ps
 *.html
