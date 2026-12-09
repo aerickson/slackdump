@@ -1,6 +1,10 @@
 # AJE TODOs
 
-- Improve dark-mode hyperlink visibility in the built-in viewer. The current
-  link color (`#5BA4CF`) is difficult to read against the dark background;
-  evaluate a brighter accessible color (for example, `#7DC8F7`) and/or
-  underline links.
+## Open
+
+## Completed
+
+- Improved dark-mode hyperlink visibility in the built-in viewer (`dd5308f3`).
+  Reply counts, sender names, permalinks, and message links use the theme color
+  and stay underlined. The dark-mode color (`#7DC8F7`) has 9.24:1 contrast
+  against the main background.
