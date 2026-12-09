@@ -1,10 +1,16 @@
 #!/usr/bin/env bash
-# Print a Mozilla Slack thread transcript for pasting or attaching in Jira.
+# Save a Mozilla Slack thread transcript for pasting or attaching in Jira.
 
 set -euo pipefail
 
+to_stdout=false
+if [[ "${1:-}" == --stdout ]]; then
+  to_stdout=true
+  shift
+fi
+
 if [[ $# -ne 1 ]]; then
-  echo "Usage: $0 '<Slack thread or reply link>'" >&2
+  echo "Usage: $0 [--stdout] '<Slack thread or reply link>'" >&2
   exit 2
 fi
 
@@ -35,7 +41,7 @@ fi
 
 # Resolve a reply without thread_ts through the archived message. The URL
 # patterns above restrict the SQL inputs to a channel ID and numeric timestamps.
-transcript="$(sqlite3 -batch -bail -noheader -init /dev/null -readonly "${database}" <<SQL
+result="$(sqlite3 -batch -bail -noheader -init /dev/null -readonly "${database}" <<SQL
 WITH parent AS (
   SELECT coalesce(nullif(THREAD_TS, ''), TS) AS ts
   FROM MESSAGE
@@ -53,7 +59,9 @@ WITH parent AS (
   FROM thread
   WHERE version = 1
 )
-SELECT printf('%s | %s%s%s%s',
+SELECT CASE WHEN row_number() OVER (ORDER BY m.ID) = 1
+            THEN (SELECT ts FROM parent) || char(10) ELSE '' END
+       || printf('%s | %s%s%s%s',
               datetime(CAST(m.TS AS INTEGER), 'unixepoch') || ' UTC',
               coalesce(nullif((SELECT USERNAME FROM S_USER WHERE ID = m.user_id
                                ORDER BY CHUNK_ID DESC LIMIT 1), ''),
@@ -63,9 +71,38 @@ FROM messages m
 ORDER BY m.ID;
 SQL
 )"
-if [[ -z "${transcript}" ]]; then
+if [[ -z "${result}" ]]; then
   echo "Thread not found in ${database}. Run the matching dump helper to update the archive." >&2
   exit 1
 fi
 
-printf 'Slack thread (%s)\n%s\n\n%s\n' "${channel}" "${link}" "${transcript}"
+parent_ts="${result%%$'\n'*}"
+transcript="${result#*$'\n'}"
+
+if [[ "${to_stdout}" == true ]]; then
+  printf 'Slack thread (%s)\n%s\n\n%s\n' "${channel}" "${link}" "${transcript}"
+  exit 0
+fi
+
+first_message="${transcript#*$'\n'}"
+first_line="${first_message%%$'\n'*}"
+title="$(printf '%s\n' "${first_line}" | LC_ALL=C tr '[:upper:]' '[:lower:]' |
+  LC_ALL=C sed -E 's/[.!?][[:space:]].*//; s/[^a-z0-9]+/-/g; s/^-//; s/-$//')"
+if [[ "${first_line}" == '[No message text]' ]]; then
+  title=''
+fi
+if (( ${#title} > 60 )); then
+  title="${title:0:60}"
+  if [[ "${title}" == *-* ]]; then
+    title="${title%-*}"
+  fi
+fi
+
+export_dir="${script_dir}/jira-thread-exports"
+mkdir -p -- "${export_dir}"
+output="${export_dir}/${title:-slack-thread}-${parent_ts/./}.txt"
+tmp_file="$(mktemp "${export_dir}/.thread.XXXXXXXX")"
+trap 'rm -f -- "${tmp_file}"' EXIT
+printf 'Slack thread (%s)\n%s\n\n%s\n' "${channel}" "${link}" "${transcript}" > "${tmp_file}"
+mv -f -- "${tmp_file}" "${output}"
+printf '%s\n' "${output}"
